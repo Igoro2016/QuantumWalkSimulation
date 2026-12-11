@@ -10,19 +10,8 @@ import sys
 import zipfile
 from pathlib import Path
 
-ESPERADOS = {
-    "quantumwalksimulation/__init__.py",
-    "quantumwalksimulation/__main__.py",
-    "quantumwalksimulation/engine.py",
-    "quantumwalksimulation/simulation.py",
-    "quantumwalksimulation/easy.py",
-    "quantumwalksimulation/results.py",
-    "quantumwalksimulation/analysis.py",
-    "quantumwalksimulation/core.py",
-    "quantumwalksimulation/topologies/hipercubo.py",
-    "quantumwalksimulation/topologies/grade.py",
-    "quantumwalksimulation/topologies/grafo.py",
-}
+SRC = Path(__file__).resolve().parent.parent / "src"
+ESPERADOS = {p.relative_to(SRC).as_posix() for p in SRC.glob("quantumwalksimulation/**/*.py")}
 
 
 def main() -> int:
@@ -31,12 +20,15 @@ def main() -> int:
     if len(wheels) != 1:
         print(f"esperava um wheel em {pasta}, encontrei {len(wheels)}")
         return 1
+    if not ESPERADOS:
+        print(f"nenhum módulo encontrado em {SRC}")
+        return 1
     nomes = set(zipfile.ZipFile(wheels[0]).namelist())
     faltando = sorted(ESPERADOS - nomes)
     if faltando:
         print(f"{wheels[0].name} sem: {', '.join(faltando)}")
         return 1
-    print(f"{wheels[0].name}: {len(nomes)} arquivos, módulos do pacote presentes")
+    print(f"{wheels[0].name}: os {len(ESPERADOS)} módulos de src/ estão no wheel")
     return 0
 
 

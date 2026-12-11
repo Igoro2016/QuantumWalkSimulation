@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        python: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,13 +20,20 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest
 
-  numpy-minimo:
+  # O Python 3.9 saiu do catálogo do setup-python; a imagem oficial ainda o oferece.
+  python-3-9:
     runs-on: ubuntu-latest
+    container: python:3.9
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.9"
+      - run: pip install -e ".[dev]"
+      - run: pytest
+
+  numpy-minimo:
+    runs-on: ubuntu-latest
+    container: python:3.9
+    steps:
+      - uses: actions/checkout@v4
       - run: pip install "numpy==1.21.*" pytest
       - run: pip install --no-deps -e .
       - run: pytest -o addopts="" tests
