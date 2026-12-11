@@ -92,7 +92,7 @@ simetria.
 | `steps` (`t_f`) | número de passos |
 | `marked` (`marked_vertices`) | vértices marcados; padrão `[0]` |
 | `num_selfloop` | `m`, self-loops por vértice |
-| `weight_value` | `l`, peso total dos self-loops; tem precedência sobre `weight_name` |
+| `weight_value` | `l`, peso total dos self-loops; tem precedência sobre `weight_name`. Sem peso nem nome, o toro usa `rhodes_wong` e o hipercubo `n2_over_N_k`; grade finita e grafo exigem o peso |
 | `weight_name` | `rhodes_wong` (`n/N`), `souza` (`n/N·k`), `n2_over_N` (`n²/N`), `n2_over_N_k` (`n²/N·k`); só em grafos regulares, com `n` igual ao grau |
 | `oracle_mode` | `total` ou `partial` |
 | `inverted_self_loops` | `s` do oráculo parcial, `1 ≤ s ≤ m` |
@@ -103,7 +103,8 @@ simetria.
 (probabilidade somada dos marcados em cada passo) e oferece `peak_step`,
 `peak_detection`, `first_peak_step`, `first_peak_detection`,
 `uniform_detection` (`k/N`), `amplification`, `summary()`,
-`print_summary()`, `to_csv()`, `to_json()`, `plot_detection()` e
+`print_summary()`, `to_csv()`, `to_json()` (com `load_csv()` e `load_json()`
+para ler de volta), `plot_detection()` e
 `plot_heatmap()`.
 
 Em evolução unitária a curva de detecção é quase periódica, e o máximo de
@@ -122,7 +123,7 @@ python -m quantumwalksimulation grade --dims 4 4 --steps 50 --marked 5
 
 ## Reprodução dos resultados
 
-A pasta [`experimentos/`](experimentos/) tem um script por tabela da
+A pasta [`experimentos/`](https://github.com/Igoro2016/QuantumWalkSimulation/tree/main/experimentos) do repositório tem um script por tabela da
 dissertação; cada um grava o CSV em `experimentos/resultados/`. Entre eles,
 a reprodução da Tabela 3 de Souza et al. (2024) no hipercubo `n = 12`, em
 que o número ótimo de self-loops coincide com o publicado nas 12

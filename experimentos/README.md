@@ -1,7 +1,8 @@
 # Experimentos
 
 Um script por tabela da dissertação. Cada um imprime a tabela, grava o CSV em
-`resultados/` e registra a versão da biblioteca, do Python e do NumPy.
+`resultados/` e, ao lado dele, um `_ambiente.txt` com a versão da biblioteca,
+do Python, do NumPy e a arquitetura da máquina.
 
 ```bash
 pip install -e ..

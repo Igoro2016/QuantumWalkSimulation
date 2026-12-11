@@ -32,4 +32,5 @@ def gravar(nome, colunas, linhas):
     print("-+-".join("-" * w for w in larguras))
     for linha in linhas:
         print(" | ".join(str(v).ljust(w) for v, w in zip(linha, larguras)))
+    (RESULTADOS / f"{nome}_ambiente.txt").write_text(ambiente() + "\n", encoding="utf-8")
     print(f"\n{ambiente()}\ngravado em resultados/{caminho.name}")

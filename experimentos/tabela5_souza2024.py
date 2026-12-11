@@ -3,7 +3,9 @@
 Para cada k e cada fórmula de peso, varre m de 1 a 12 self-loops com oráculo
 de inversão parcial (s = 1) e registra a maior probabilidade de sucesso e o m
 que a produz. Os marcados são fixos e não adjacentes; o artigo tira a média
-de 100 posições sorteadas, o que explica diferenças na terceira casa.
+de 100 posições sorteadas. Por isso a probabilidade pode diferir do valor
+publicado; a maior diferença aparece com k = 4 e peso n/N, em que a
+probabilidade de sucesso depende mais da posição dos marcados.
 
 Uso: python tabela5_souza2024.py
 """

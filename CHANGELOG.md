@@ -10,12 +10,15 @@ o núcleo MSLQW-PPI publicado na 0.1.x.
 - O wheel da 0.1.2 foi publicado sem nenhum módulo: o `pyproject.toml`
   apontava para `src/QuantumWalkSimulation`, e a pasta é
   `src/quantumwalksimulation`. A integração contínua agora instala o wheel
-  num ambiente limpo e roda o exemplo antes de qualquer publicação.
+  num ambiente limpo e roda o exemplo do README em todo PR e em todo push no
+  `main`; a publicação deve partir de um commit com essa verificação verde.
 - A grade periódica de `qw(structure="grid")` usava deslocamento que mantém a
   direção da aresta. Com moeda de Grover esse deslocamento não amplifica a
   probabilidade do vértice marcado; passou a ser o flip-flop.
-- O estado não é mais renormalizado a cada passo. A renormalização escondia
-  qualquer perda de unitariedade e tornava trivial a medida de conservação.
+- O código da `biblioteca_qw` descrito na dissertação renormalizava o estado
+  a cada passo, o que escondia qualquer perda de unitariedade e tornava
+  trivial a medida de conservação. O núcleo unificado não renormaliza (a
+  `qw()` da 0.1.x também não renormalizava).
 - O exemplo do README importava `QuantumWalkSimulation`; o módulo é
   `quantumwalksimulation`.
 
@@ -24,6 +27,15 @@ o núcleo MSLQW-PPI publicado na 0.1.x.
 - `probs` tem forma `(t_f + 1, N)` e `det_times` forma `(t_f + 1,)`: a linha
   0 é o estado inicial, e o passo `t` é o estado depois de `t` aplicações de
   `U`. Na 0.1.x a linha 0 já era o estado depois do primeiro passo.
+- `qw()` devolve `QWResult`, subclasse de `WalkResult` que mantém
+  `structure`, `N`, `n_dims` e `coin_dim` para leitura. O construtor com
+  esses campos, da 0.1.x, não existe mais.
+- O peso padrão dos self-loops passa a depender da topologia: `rhodes_wong`
+  (`grau / N`) no toro e `n2_over_N_k` no hipercubo; grade finita e grafo
+  exigem `weight_value`. `params["weight_name"]` registra a fórmula
+  efetivamente usada, ou `None` quando o peso veio de `weight_value`.
+- Licença declarada no formato SPDX (`license = "MIT"`), como exige o
+  setuptools atual.
 - `peak_step` é o primeiro passo que atinge o máximo da janela (tolerância
   de `1e-12`), em vez do `argmax`, que dependia de arredondamento entre
   máximos quase periódicos de mesma altura.
