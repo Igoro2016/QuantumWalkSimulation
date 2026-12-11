@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from quantumwalksimulation.engine import CoinedGraph
+from quantumwalksimulation.engine import CoinedGraph, as_int
 from quantumwalksimulation.simulation import WalkSimulation
 
 
@@ -50,7 +50,7 @@ class GridWalkSimulation(WalkSimulation):
     topology = "grid"
 
     def __init__(self, dims: Sequence[int], t_f: Optional[int] = None, **kwargs: Any) -> None:
-        dims = [int(d) for d in dims]
+        dims = [as_int(d, "dimensão da grade") for d in dims]
         if not dims:
             raise ValueError("informe ao menos uma dimensão.")
         if any(d < 2 for d in dims):

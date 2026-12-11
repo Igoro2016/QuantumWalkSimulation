@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from quantumwalksimulation.engine import CoinedGraph
+from quantumwalksimulation.engine import CoinedGraph, as_int
 from quantumwalksimulation.simulation import WalkSimulation
 
 
@@ -43,9 +43,10 @@ class HypercubeWalkSimulation(WalkSimulation):
     default_oracle_mode = "partial"
 
     def __init__(self, n: int, t_f: Optional[int] = None, **kwargs: Any) -> None:
+        n = as_int(n, "n")
         if n < 1:
             raise ValueError("n deve ser >= 1.")
-        self.n = int(n)
+        self.n = n
         super().__init__(t_f, **kwargs)
 
     def _build_graph(self) -> CoinedGraph:
@@ -53,7 +54,7 @@ class HypercubeWalkSimulation(WalkSimulation):
         return CoinedGraph(neighbors, partner, self.num_selfloop)
 
     def params(self) -> Dict[str, Any]:
-        return {"n": self.n, "weight_name": self.weight_name, **super().params()}
+        return {"n": self.n, **super().params()}
 
 
 HypercubeWalk = HypercubeWalkSimulation

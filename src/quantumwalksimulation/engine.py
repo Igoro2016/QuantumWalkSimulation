@@ -17,13 +17,17 @@ self-loop. Um passo da evolução é
 - ``S``: deslocamento flip-flop; o arco ``v -> u`` passa a ser o arco
   ``u -> v`` e os self-loops ficam onde estão.
 
-Com ``m = 0`` o modelo é a busca de Shenvi, Kempe e Whaley (2003) e a de
-Ambainis, Kempe e Rivosh (2005). Com ``m > 0`` e inversão parcial é o
-MSLQW-PPI de Souza et al. (2024).
+O oráculo vem antes da moeda, então o vértice marcado recebe ``-C_v``
+(formulação de Wong, 2015). Com ``m = 0`` e um vértice marcado ela coincide
+com a busca de Shenvi, Kempe e Whaley (2003) e com a de Ambainis, Kempe e
+Rivosh (2005), que usam ``-I``; com vários marcados as duas diferem. Com
+``m > 0`` e inversão parcial é o MSLQW-PPI de Souza et al. (2024).
 """
 
 from __future__ import annotations
 
+import math
+import operator
 from typing import Iterable, List, NamedTuple, Optional, Sequence, Tuple
 
 import numpy as np
@@ -94,8 +98,8 @@ class CoinedGraph:
                 if not 0 <= j < len(neighbors[u]) or neighbors[u][j] != v:
                     raise ValueError(f"a aresta {i} de {v} não volta por partner[{v}][{i}] = {j}.")
                 destination[self.starts[v] + i] = self.starts[u] + j
-        if len(np.unique(destination)) != self.dim:
-            raise ValueError("o pareamento das arestas não é uma permutação.")
+        if not np.array_equal(destination[destination], np.arange(self.dim)):
+            raise ValueError("o pareamento das arestas deve ser uma involução (ida e volta).")
         self.shift_destination = destination
         # x_novo[destino[i]] = x[i]  equivale a  x_novo = x[origem]
         self.shift_source = np.empty_like(destination)
@@ -114,8 +118,8 @@ class CoinedGraph:
         o arredondamento fica restrito ao fator ``f_v``.
         """
         m = self.num_selfloop
-        if m > 0 and weight < 0:
-            raise ValueError("o peso do self-loop deve ser >= 0.")
+        if m > 0 and not (math.isfinite(weight) and weight >= 0):
+            raise ValueError(f"o peso do self-loop deve ser finito e >= 0; recebido {weight}.")
         w = np.ones(self.dim, dtype=float)
         if m > 0:
             w[~self.is_edge] = np.sqrt(weight / m)
@@ -231,7 +235,7 @@ def evolve(
 
 
 def check_marked(marked: Iterable[int], N: int) -> List[int]:
-    values = [int(v) for v in marked]
+    values = [as_int(v, "vértice marcado") for v in marked]
     if not values:
         raise ValueError("informe ao menos um vértice marcado.")
     if len(set(values)) != len(values):
@@ -248,6 +252,15 @@ def check_steps(t_f: Optional[int], steps: Optional[int]) -> int:
     value = t_f if t_f is not None else steps
     if value is None:
         raise TypeError("informe o número de passos (t_f ou steps).")
-    if int(value) < 1:
+    value = as_int(value, "número de passos")
+    if value < 1:
         raise ValueError("o número de passos deve ser >= 1.")
-    return int(value)
+    return value
+
+
+def as_int(value: object, nome: str) -> int:
+    """Inteiro exato; recusa 2.7 em vez de truncar para 2."""
+    try:
+        return operator.index(value)  # type: ignore[arg-type]
+    except TypeError:
+        raise TypeError(f"{nome} deve ser inteiro; recebido {value!r}.") from None

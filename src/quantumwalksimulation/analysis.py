@@ -113,6 +113,17 @@ def load_csv(
     return probs, det_times
 
 
+def load_json(
+    probs_path: Caminho = "probs.json",
+    det_times_path: Caminho = "det_times.json",
+) -> Tuple[np.ndarray, np.ndarray]:
+    with open(str(probs_path), encoding="utf-8") as f:
+        probs = np.array(json.load(f), dtype=float)
+    with open(str(det_times_path), encoding="utf-8") as f:
+        det_times = np.array(json.load(f), dtype=float)
+    return probs, det_times
+
+
 def to_json(
     probs: np.ndarray,
     det_times: np.ndarray,

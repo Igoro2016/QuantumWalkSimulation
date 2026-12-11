@@ -25,6 +25,7 @@ __license__ = "MIT"
 from quantumwalksimulation.analysis import (
     first_peak,
     load_csv,
+    load_json,
     peak_step,
     print_summary,
     summary,
@@ -86,6 +87,7 @@ __all__ = [
     "to_csv",
     "to_json",
     "load_csv",
+    "load_json",
     "adjacency_matrix",
     "degree",
     "laplacian_matrix",

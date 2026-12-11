@@ -17,7 +17,25 @@ from quantumwalksimulation.results import WalkResult
 from quantumwalksimulation.simulation import QuantumWalkSimulation
 from quantumwalksimulation.topologies import HypercubeWalkSimulation
 
-QWResult = WalkResult
+
+class QWResult(WalkResult):
+    """``WalkResult`` com os atributos do resultado da 0.1.x."""
+
+    @property
+    def structure(self) -> str:
+        return self.params["structure"]
+
+    @property
+    def N(self) -> int:
+        return self.num_vertices
+
+    @property
+    def n_dims(self) -> int:
+        return self.params["n_dims"]
+
+    @property
+    def coin_dim(self) -> int:
+        return self.params["coin_dim"]
 
 
 def qw(
@@ -30,7 +48,7 @@ def qw(
     marked_vertices: List[int],
     inverted_self_loops: int = 1,
     structure: str,
-) -> WalkResult:
+) -> QWResult:
     """Executa o MSLQW-PPI na estrutura indicada.
 
     Parameters
@@ -58,11 +76,18 @@ def qw(
     if structure == "hypercube":
         if base != 2:
             raise ValueError("structure='hypercube' exige base=2.")
-        return HypercubeWalkSimulation(n=degree, **options).run()
-    if structure in ("grid", "torus"):
+        n_dims = degree
+        res = HypercubeWalkSimulation(n=degree, **options).run()
+    elif structure in ("grid", "torus"):
         if degree % 2 != 0:
             raise ValueError("na grade periódica degree deve ser par (2 * n_dims).")
-        return QuantumWalkSimulation(L=base, n=degree // 2, **options).run()
-    raise ValueError(
-        f"structure={structure!r} não suportada. Use 'hypercube', 'grid' ou 'torus'."
-    )
+        n_dims = degree // 2
+        res = QuantumWalkSimulation(L=base, n=n_dims, **options).run()
+    else:
+        raise ValueError(
+            f"structure={structure!r} não suportada. Use 'hypercube', 'grid' ou 'torus'."
+        )
+    params = {**res.params, "structure": structure, "n_dims": n_dims,
+              "coin_dim": degree + num_selfloop}
+    return QWResult(probs=res.probs, det_times=res.det_times, topology=res.topology,
+                    params=params)

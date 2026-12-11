@@ -20,14 +20,13 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from quantumwalksimulation.engine import CoinedGraph
+from quantumwalksimulation.engine import CoinedGraph, as_int
 from quantumwalksimulation.simulation import WalkSimulation
 
 
 def graph_neighbors(N: int, edges: Iterable[Tuple[int, int]]) -> Tuple[List[List[int]], List[List[int]]]:
     adjacency: List[set] = [set() for _ in range(N)]
     for u, v in edges:
-        u, v = int(u), int(v)
         if not (0 <= u < N and 0 <= v < N):
             raise ValueError(f"aresta ({u}, {v}) fora de [0, {N}).")
         if u == v:
@@ -61,10 +60,12 @@ class GraphWalkSimulation(WalkSimulation):
         t_f: Optional[int] = None,
         **kwargs: Any,
     ) -> None:
+        N = as_int(N, "N")
         if N < 2:
             raise ValueError("N deve ser >= 2.")
-        self.N = int(N)
-        self.edges = sorted({(min(int(u), int(v)), max(int(u), int(v))) for u, v in edges})
+        self.N = N
+        pares = [(as_int(u, "vértice da aresta"), as_int(v, "vértice da aresta")) for u, v in edges]
+        self.edges = sorted({(min(u, v), max(u, v)) for u, v in pares})
         super().__init__(t_f, **kwargs)
 
     @classmethod

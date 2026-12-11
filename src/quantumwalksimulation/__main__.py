@@ -61,7 +61,17 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return _executar(args)
+    except (ValueError, TypeError) as erro:
+        mensagem = str(erro).replace("informe weight_value", "informe --weight")
+        parser.error(mensagem)
+        return 2
+
+
+def _executar(args: argparse.Namespace) -> int:
     kind = normalize_topology(args.topology)
     options = dict(
         steps=args.steps,
