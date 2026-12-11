@@ -33,6 +33,19 @@ def test_arestas_impares():
         main(["grafo", "--N", "3", "--edges", "0", "1", "2", "--steps", "5"])
 
 
+def test_erro_de_parametro_vira_mensagem_e_nao_traceback(capsys):
+    with pytest.raises(SystemExit) as saida:
+        main(["toro", "--L", "3", "--n", "2", "--steps", "5", "--marked", "99"])
+    assert saida.value.code == 2
+    assert "fora de" in capsys.readouterr().err
+
+
+def test_peso_exigido_cita_a_opcao_da_linha_de_comando(capsys):
+    with pytest.raises(SystemExit):
+        main(["grade", "--dims", "3", "3", "--steps", "5", "--num-selfloop", "1"])
+    assert "--weight" in capsys.readouterr().err
+
+
 def test_probs_sem_det(tmp_path):
     with pytest.raises(SystemExit):
         main(["toro", "--L", "3", "--n", "1", "--steps", "5", "--probs", str(tmp_path / "p.csv")])

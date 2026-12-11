@@ -85,9 +85,37 @@ def test_marcados_antipodais():
 
 def test_peso_por_nome_exige_grafo_regular():
     with pytest.raises(ValueError, match="regulares"):
+        walk("grid", dims=[3, 3], steps=5, num_selfloop=1, weight_name="souza")
+    with pytest.raises(ValueError, match="weight_value"):
         walk("grid", dims=[3, 3], steps=5, num_selfloop=1)
     res = walk("grid", dims=[3, 3], steps=5, num_selfloop=1, weight_value=0.2)
     assert res.params["weight_value"] == 0.2
+    assert res.params["weight_name"] is None
+
+
+def test_peso_padrao_por_topologia_e_registrado():
+    cubo = HypercubeWalkSimulation(n=4, steps=1)
+    assert cubo.params()["weight_name"] == "n2_over_N_k"
+    toro = walk("toro", L=4, n=2, steps=1, num_selfloop=1)
+    assert toro.params["weight_name"] == "rhodes_wong"
+    assert toro.params["weight_value"] == pytest.approx(4 / 16)
+    explicito = HypercubeWalkSimulation(n=4, steps=1, weight_value=0.1, weight_name="souza")
+    assert explicito.params()["weight_name"] is None
+
+
+@pytest.mark.parametrize("kwargs", [
+    dict(weight_value=0.1, weight_name="outro"),
+    dict(num_selfloop=0, weight_name="outro"),
+])
+def test_nome_de_peso_invalido_sempre_recusado(kwargs):
+    with pytest.raises(ValueError, match="weight_name"):
+        HypercubeWalkSimulation(n=4, steps=1, **kwargs)
+
+
+@pytest.mark.parametrize("peso", [float("nan"), float("inf")])
+def test_peso_nao_finito(peso):
+    with pytest.raises(ValueError, match="finito"):
+        HypercubeWalkSimulation(n=4, steps=1, weight_value=peso)
 
 
 # Souza et al. (2024), Tabela 3: n = 12, marcados não adjacentes.

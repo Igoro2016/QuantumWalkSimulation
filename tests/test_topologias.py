@@ -23,10 +23,13 @@ def test_toro_4x4_e_hipercubo_q4_tem_a_mesma_curva():
 
 
 def test_grade_2x2_ciclo_c4_e_q2_coincidem():
-    grade = walk("grid", dims=[2, 2], steps=60).det_times
+    # Sem self-loop a curva de grau 2 é constante e o teste não diria nada.
+    laco = dict(steps=60, num_selfloop=1, weight_value=0.5, oracle_mode="total")
+    grade = walk("grid", dims=[2, 2], **laco).det_times
     # Grade 2x2 em ordem linha: 0-1, 0-2, 1-3, 2-3.
-    c4 = walk("graph", N=4, edges=[(0, 1), (0, 2), (1, 3), (2, 3)], steps=60).det_times
-    q2 = walk("hypercube", n=2, steps=60, num_selfloop=0).det_times
+    c4 = walk("graph", N=4, edges=[(0, 1), (0, 2), (1, 3), (2, 3)], **laco).det_times
+    q2 = walk("hypercube", n=2, **laco).det_times
+    assert np.ptp(grade) > 0.5
     assert np.abs(grade - c4).max() < 1e-13
     assert np.abs(grade - q2).max() < 1e-13
 

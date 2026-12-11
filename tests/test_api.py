@@ -93,7 +93,9 @@ def test_json(tmp_path):
     p, d = tmp_path / "p.json", tmp_path / "d.json"
     res.to_json(p, d)
     assert np.allclose(json.loads(p.read_text(encoding="utf-8")), res.probs)
-    assert np.allclose(json.loads(d.read_text(encoding="utf-8")), res.det_times)
+    probs, det = qws.load_json(p, d)
+    assert np.array_equal(probs, res.probs)
+    assert np.array_equal(det, res.det_times)
 
 
 @pytest.mark.parametrize("kwargs, erro", [
@@ -106,6 +108,9 @@ def test_json(tmp_path):
     (dict(steps=5, marked=[0], marked_vertices=[1]), TypeError),
     (dict(steps=5, num_selfloop=-1), ValueError),
     (dict(steps=5, num_selfloop=1, weight_value=-0.1), ValueError),
+    (dict(steps=2.7), TypeError),
+    (dict(steps=5, marked=[1.7]), TypeError),
+    (dict(steps=5, num_selfloop=1.5), TypeError),
 ])
 def test_parametros_invalidos(kwargs, erro):
     with pytest.raises(erro):
@@ -120,7 +125,8 @@ def test_qw_compatibilidade_com_0_1():
     assert np.array_equal(r.det_times, esperado.det_times)
     probs, det = r
     assert probs.shape == (41, 16)
-    assert qws.QWResult is WalkResult
+    assert isinstance(r, qws.QWResult) and isinstance(r, WalkResult)
+    assert (r.structure, r.N, r.n_dims, r.coin_dim) == ("hypercube", 16, 4, 6)
 
 
 def test_qw_grade_periodica_e_o_toro():
@@ -138,6 +144,11 @@ def test_qw_grade_periodica_e_o_toro():
 def test_qw_parametros_invalidos(kwargs):
     with pytest.raises(ValueError):
         qw(num_selfloop=0, t_f=5, weight_value=0, marked_vertices=[0], **kwargs)
+
+
+def test_inteiros_do_numpy_sao_aceitos():
+    res = walk("toro", L=np.int64(3), n=np.int64(2), steps=np.int32(5), marked=np.array([0, 4]))
+    assert res.probs.shape == (6, 9)
 
 
 def test_utilitarios_do_grafo_toroidal():

@@ -78,6 +78,12 @@ def test_pareamento_que_nao_volta_e_rejeitado():
         CoinedGraph([[1], [0, 2], [1]], [[0], [0, 0], [0]])
 
 
+def test_pareamento_que_nao_e_involucao_e_rejeitado():
+    # Duas arestas entre 0 e 1: as duas de 0 voltam pela mesma de 1.
+    with pytest.raises(ValueError, match="involução"):
+        CoinedGraph([[1, 1], [0, 0]], [[0, 1], [1, 1]])
+
+
 def test_vertice_sem_aresta_e_rejeitado():
     with pytest.raises(ValueError, match="não tem arestas"):
         CoinedGraph([[1], [0], []], [[0], [0], []])
