@@ -1,0 +1,6 @@
+topologia,N,primeiro_pico,passo,maximo_janela,passo_maximo,uniforme,razao_maximo_uniforme
+"Toroidal T(3,2)",9,44.44%,2,72.01%,395,11.11%,6.48x
+"Toroidal T(4,2)",16,39.06%,5,40.00%,280,6.25%,6.40x
+Grade 4x4,16,29.59%,6,36.56%,74,6.25%,5.85x
+Grafo (ciclo C6),6,-,-,16.67%,0,16.67%,1.00x
+Hipercubo Q4 (Grover),16,39.06%,5,40.00%,280,6.25%,6.40x
