@@ -1,0 +1,6 @@
+topologia,N,passos,desvio_maximo
+"Toroidal T(3,2)",9,300,3.109e-15
+Grade 4x4,16,300,1.699e-14
+Grafo (ciclo C6),6,300,2.220e-16
+"Hipercubo Q4, sem self-loop",16,300,1.332e-15
+"Hipercubo Q4, MSLQW-PPI",16,300,4.330e-14

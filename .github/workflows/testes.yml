@@ -1,0 +1,58 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: pytest
+
+  # O Python 3.9 saiu do catálogo do setup-python; a imagem oficial ainda o oferece.
+  python-3-9:
+    runs-on: ubuntu-latest
+    container: python:3.9
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -e ".[dev]"
+      - run: pytest
+
+  numpy-minimo:
+    runs-on: ubuntu-latest
+    container: python:3.9
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "numpy==1.21.*" pytest
+      - run: pip install --no-deps -e .
+      - run: pytest -o addopts="" tests
+
+  pacote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check dist/*
+      - run: python scripts/verificar_wheel.py dist
+      - name: instala o wheel num ambiente limpo e roda o exemplo do README
+        run: |
+          python -m venv /tmp/limpo
+          /tmp/limpo/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/limpo/bin/python -c "from quantumwalksimulation import walk; r = walk('hipercubo', n=4, steps=40); assert r.probs.shape == (41, 16); print(r)"
+          /tmp/limpo/bin/quantumwalksimulation toro --L 3 --n 2 --steps 20
