@@ -118,7 +118,9 @@ def test_peso_nao_finito(peso):
         HypercubeWalkSimulation(n=4, steps=1, weight_value=peso)
 
 
-# Souza et al. (2024), Tabela 3: n = 12, marcados não adjacentes.
+# Souza et al. (2024), Tabela 3: n = 12, marcados não adjacentes. Posições fixas para o
+# teste ser rápido e determinístico; a reprodução com a média de 100 posições sorteadas,
+# como no artigo, está em experimentos/tabela5_souza2024.py.
 MARCADOS = {2: [0, 3], 3: [0, 3, 5], 4: [0, 3, 5, 6]}
 
 
