@@ -26,6 +26,11 @@ Convenções:
 - a Tabela 5 segue a metodologia do artigo: cada probabilidade é a média
   sobre 100 posições sorteadas de marcados não adjacentes, com semente fixa;
   leva cerca de 15 minutos em 10 processos (`--amostras` e `--processos`
-  ajustam isso).
+  ajustam isso). A coluna `desvio_padrao` é a dispersão da probabilidade de
+  sucesso entre as posições, não a incerteza da média. A probabilidade sai
+  com quatro casas; o artigo publica três. A maior diferença em relação ao
+  artigo (k = 4 com peso n/N, cerca de 0,005) fica acima dessa dispersão e
+  não diminui com janelas de simulação mais longas: não vem da amostragem,
+  e a origem não foi identificada.
 
 Os CSV em `resultados/` são os da última execução registrada no repositório.

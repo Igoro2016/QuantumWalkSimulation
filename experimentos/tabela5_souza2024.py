@@ -5,7 +5,16 @@ sobre 100 posições sorteadas de vértices marcados não adjacentes (distância
 de Hamming de pelo menos 2 entre quaisquer dois marcados). Para cada k e
 cada fórmula de peso, varre m de 1 a 12 self-loops com oráculo de inversão
 parcial (s = 1) e registra a maior média e o m que a produz. As mesmas
-posições são usadas para todos os valores de m, e a semente é fixa.
+posições são usadas para todos os valores de m; cada k tem o próprio gerador
+com semente fixa, de modo que uma execução com menos amostras usa as
+primeiras posições da execução completa.
+
+O desvio padrão gravado é o da probabilidade de sucesso entre as posições
+(populacional), não o erro padrão da média, que é cerca de 10 vezes menor com
+100 amostras. As diferenças em relação ao artigo que ficam acima dessa
+dispersão (a maior, k = 4 com peso n/N) não vêm da amostragem e também não
+se reduzem com janelas de simulação mais longas; a origem não foi
+identificada.
 
 Uso: python tabela5_souza2024.py [--amostras 100] [--processos N]
 """
@@ -28,7 +37,8 @@ PUBLICADO = {
 }
 
 
-def posicoes_nao_adjacentes(rng, k, quantidade):
+def posicoes_nao_adjacentes(k, quantidade):
+    rng = np.random.default_rng([SEMENTE, k])
     sorteadas = []
     while len(sorteadas) < quantidade:
         v = [int(x) for x in rng.choice(2 ** N_DIM, size=k, replace=False)]
@@ -53,9 +63,10 @@ def main():
     parser.add_argument("--amostras", type=int, default=100)
     parser.add_argument("--processos", type=int, default=os.cpu_count())
     args = parser.parse_args()
+    if args.amostras < 1 or args.processos < 1:
+        parser.error("--amostras e --processos devem ser >= 1")
 
-    rng = np.random.default_rng(SEMENTE)
-    posicoes = {k: posicoes_nao_adjacentes(rng, k, args.amostras) for k in (2, 3, 4)}
+    posicoes = {k: posicoes_nao_adjacentes(k, args.amostras) for k in (2, 3, 4)}
     tarefas = [(k, rotulo, nome, m) for k in (2, 3, 4) for rotulo, nome in PESOS for m in range(1, 13)]
     with ProcessPoolExecutor(max_workers=args.processos) as executor:
         medias = list(executor.map(media_de_sucesso, [(nome, m, posicoes[k]) for k, _, nome, m in tarefas]))
@@ -67,7 +78,7 @@ def main():
             m_obtido = max(range(1, 13), key=lambda m: resultado[(k, rotulo, m)][0])
             p, dp = resultado[(k, rotulo, m_obtido)]
             p_pub, m_pub = PUBLICADO[(k, rotulo)]
-            linhas.append([k, rotulo, f"{p:.3f}", f"{dp:.4f}", m_obtido, f"{p_pub:.3f}", m_pub,
+            linhas.append([k, rotulo, f"{p:.4f}", f"{dp:.4f}", m_obtido, f"{p_pub:.3f}", m_pub,
                            f"{abs(p - p_pub):.4f}", "sim" if m_obtido == m_pub else "não"])
 
     gravar("tabela5_souza2024",
